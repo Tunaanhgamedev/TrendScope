@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -13,6 +13,7 @@ from sqlalchemy import select
 
 from backend.api.routes_dashboard import router as dashboard_router
 from backend.api.routes_niches import router as niches_router
+from backend.api.routes_phase2 import router as phase2_router
 from backend.api.routes_trends_keywords import router as trends_keywords_router
 from backend.api.routes_workspace_settings import router as workspace_settings_router
 from backend.api.routes_youtube import router as youtube_router
@@ -79,6 +80,7 @@ def create_app(enable_lifespan: bool = True) -> FastAPI:
     app.include_router(niches_router)
     app.include_router(youtube_router)
     app.include_router(workspace_settings_router)
+    app.include_router(phase2_router)
 
     # Serve packaged React frontend directly from FastAPI when built
     if FRONTEND_DIST.exists() and (FRONTEND_DIST / "index.html").exists():
@@ -88,6 +90,8 @@ def create_app(enable_lifespan: bool = True) -> FastAPI:
 
         @app.get("/{full_path:path}", include_in_schema=False)
         def serve_spa(full_path: str) -> FileResponse:
+            if full_path == "api" or full_path.startswith("api/"):
+                raise HTTPException(status_code=404, detail="Endpoint API không tồn tại.")
             candidate = (FRONTEND_DIST / full_path).resolve()
             if (
                 full_path

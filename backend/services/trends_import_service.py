@@ -15,6 +15,7 @@ from backend.connectors.trends_csv_parser import (
 )
 from backend.database.models import Market, TrendImport, TrendValue
 from backend.database.seed import get_or_create_keyword
+from backend.services.alerts_service import evaluate_import_alerts
 from backend.settings.config import PROJECT_ROOT
 
 SAMPLE_DIR = PROJECT_ROOT / "data" / "samples"
@@ -130,6 +131,11 @@ def import_trends_file(
             )
         )
     db.commit()
+    alerts_created = (
+        evaluate_import_alerts(db, trend_import.id)
+        if source_label != "demo_sample"
+        else []
+    )
     return {
         "status": "imported",
         "filename": filename,
@@ -142,6 +148,7 @@ def import_trends_file(
         "rows_inserted": len(parsed.records),
         "keywords_count": len(keyword_cache),
         "breakout_count": breakout_count,
+        "alerts_triggered": len(alerts_created),
         "keywords_preview": parsed.keywords[:8],
         "warnings": warnings,
         "message": f"Đã nhập {len(parsed.records)} dòng ({parsed.csv_type}) cho thị trường {market}.",
