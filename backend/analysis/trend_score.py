@@ -83,14 +83,31 @@ def percentile_ranks(values: dict[Hashable, float]) -> dict[Hashable, float]:
 
 
 def growth_component(rows: dict[Hashable, tuple[float | None, bool]]) -> dict[Hashable, float]:
-    """rows: key -> (growth_percent, is_breakout) for one rising-query import."""
-    values: dict[Hashable, float] = {}
+    """rows: key -> (growth_percent, is_breakout) for one rising-query import.
+
+    Per PDF §06 (p.25) & PLAN.md §7.1: Breakout rows receive 100 points;
+    remaining rows are percentile-ranked with averaged ties.
+    """
+    non_breakout: dict[Hashable, float] = {}
+    result: dict[Hashable, float] = {}
     for key, (growth, breakout) in rows.items():
         if breakout:
-            values[key] = math.inf
+            result[key] = 100.0
         elif growth is not None:
-            values[key] = growth
-    return percentile_ranks(values)
+            non_breakout[key] = growth
+    if non_breakout:
+        has_breakout = bool(result)
+        if has_breakout and len(non_breakout) == 1:
+            only_key = next(iter(non_breakout))
+            result[only_key] = 50.0
+        elif has_breakout:
+            # Scale non-breakout ranks to [0, 95] so Breakout (100) stays strictly on top
+            raw_ranks = percentile_ranks(non_breakout)
+            for k, r in raw_ranks.items():
+                result[k] = round(r * 0.95, 2)
+        else:
+            result.update(percentile_ranks(non_breakout))
+    return result
 
 
 def _seven_day_mean(points: list[tuple[date, float]]) -> float | None:
