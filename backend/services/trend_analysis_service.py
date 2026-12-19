@@ -27,20 +27,28 @@ def keyword_trend_table(
     market_code: str,
     today: date | None = None,
     search: str | None = None,
+    data_mode: str | None = None,
 ) -> list[dict[str, Any]]:
     today = today or date.today()
+    imp_stmt = select(TrendImport).where(TrendImport.market_code == market_code)
+    if data_mode == "demo":
+        imp_stmt = imp_stmt.where(TrendImport.source_label == "demo_sample")
+    elif data_mode == "live":
+        imp_stmt = imp_stmt.where(TrendImport.source_label != "demo_sample")
+    imports = {imp.id: imp for imp in db.scalars(imp_stmt).all()}
+    if not imports:
+        return []
+
     rows = list(
-        db.scalars(select(TrendValue).where(TrendValue.market_code == market_code)).all()
+        db.scalars(
+            select(TrendValue).where(
+                TrendValue.market_code == market_code,
+                TrendValue.import_id.in_(imports.keys()),
+            )
+        ).all()
     )
     if not rows:
         return []
-
-    imports = {
-        imp.id: imp
-        for imp in db.scalars(
-            select(TrendImport).where(TrendImport.market_code == market_code)
-        ).all()
-    }
     keywords = {
         kw.id: kw
         for kw in db.scalars(
@@ -114,10 +122,22 @@ def keyword_trend_table(
             if not any(s and s["import_id"] == imp_id for s in sources):
                 sources.append(_source(imports.get(imp_id)))
         score = combine(g, i, p, m).as_dict()
+        series_group = (
+            imports[latest_series[kw_id]].comparison_group
+            if kw_id in latest_series and latest_series[kw_id] in imports
+            else None
+        )
+        primary_niche = niche_links.get(kw_id, [None])[0]
+        category_label = (
+            primary_niche["name"]
+            if primary_niche
+            else (kw.category if kw.category and kw.category != "general" else "Khám phá chung")
+        )
         table.append(
             {
                 "keyword_id": kw_id,
                 "keyword": kw.original_text,
+                "category": category_label,
                 "language": kw.language,
                 "market_code": market_code,
                 "growth_percent": growth,
@@ -125,6 +145,7 @@ def keyword_trend_table(
                 "raw_growth_label": label,
                 "top_index": top_index,
                 "sparkline": sparkline,
+                "series_comparison_group": series_group,
                 "trend": score,
                 "niches": niche_links.get(kw_id, []),
                 "sources": [s for s in sources if s],

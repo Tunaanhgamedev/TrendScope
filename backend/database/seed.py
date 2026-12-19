@@ -111,6 +111,8 @@ def seed_initial_data(db: Session) -> dict[str, int]:
     # 2. Default Settings
     default_settings = {
         "active_market": "US",
+        "active_timeframe": "7d",
+        "data_mode": "demo",
         "us_display_timezone": "America/New_York",
         "demo_fallback_enabled": settings.DEMO_FALLBACK_ENABLED,
         "approved_analytics_mode": settings.APPROVED_ANALYTICS_MODE,
@@ -140,10 +142,15 @@ def seed_initial_data(db: Session) -> dict[str, int]:
     niche_by_slug: dict[str, Niche] = {}
     if existing_niche_count == 0:
         niche_defs = [
-            # Level 1: Lĩnh vực
-            ("tech", "Công nghệ", 1, "Lĩnh vực công nghệ, phần mềm và sản xuất nội dung số", "US", "demo_seed", 60, 40, {"cost": 4, "skill": 4, "differentiation": 4, "volume_30": 5, "production_time": 4, "rights_control": 5}, 85.0),
-            ("history-culture", "Lịch sử & Bí ẩn", 1, "Lịch sử thế giới, văn minh cổ đại và hồ sơ chưa lời giải", "US", "demo_seed", 560, 40, {"cost": 4, "skill": 4, "differentiation": 4, "volume_30": 5, "production_time": 3, "rights_control": 4}, 80.0),
-            ("lifestyle-food", "Ẩm thực & Đời sống", 1, "Nấu ăn, meal prep, miniature cooking và thư giãn", "VN", "demo_seed", 1040, 40, {"cost": 5, "skill": 4, "differentiation": 3, "volume_30": 5, "production_time": 4, "rights_control": 5}, 84.0),
+            # Level 1: 8 Lĩnh vực khởi đầu (PDF p.11: Công nghệ, Ẩm thực, Giải trí, Lối sống, Du lịch, Giáo dục, Trò chơi, Thiên nhiên)
+            ("tech", "Công nghệ", 1, "Lĩnh vực công nghệ, phần mềm và sản xuất nội dung AI", "US", "demo_seed", 60, 40, {"cost": 4, "skill": 4, "differentiation": 4, "volume_30": 5, "production_time": 4, "rights_control": 5}, 85.0),
+            ("lifestyle-food", "Ẩm thực", 1, "Nấu ăn, meal prep, miniature cooking và ẩm thực đường phố", "VN", "demo_seed", 360, 40, {"cost": 5, "skill": 4, "differentiation": 3, "volume_30": 5, "production_time": 4, "rights_control": 5}, 84.0),
+            ("entertainment", "Giải trí", 1, "Phim ngắn kể chuyện, hoạt hình, analog horror và giải trí số", "US", "demo_seed", 660, 40, {"cost": 3, "skill": 4, "differentiation": 4, "volume_30": 4, "production_time": 3, "rights_control": 4}, 74.0),
+            ("lifestyle", "Lối sống", 1, "Không gian làm việc tối giản, thói quen năng suất và vlog đời thường", "US", "demo_seed", 960, 40, {"cost": 5, "skill": 4, "differentiation": 4, "volume_30": 5, "production_time": 4, "rights_control": 5}, 86.0),
+            ("travel", "Du lịch", 1, "Khám phá văn hóa bản địa, du lịch đi bộ (walking tour) và hành trình", "JP", "demo_seed", 1260, 40, {"cost": 2, "skill": 4, "differentiation": 4, "volume_30": 3, "production_time": 2, "rights_control": 5}, 66.0),
+            ("history-culture", "Giáo dục", 1, "Lịch sử thế giới, văn minh cổ đại, khoa học và hồ sơ chưa lời giải", "US", "demo_seed", 1560, 40, {"cost": 4, "skill": 4, "differentiation": 4, "volume_30": 5, "production_time": 3, "rights_control": 4}, 80.0),
+            ("gaming", "Trò chơi", 1, "Xây dựng thế giới sandbox, thử thách sinh tồn và cốt truyện game", "US", "demo_seed", 1860, 40, {"cost": 5, "skill": 4, "differentiation": 3, "volume_30": 5, "production_time": 4, "rights_control": 4}, 82.0),
+            ("nature", "Thiên nhiên", 1, "Thế giới động vật, âm thanh mưa rừng và thư giãn tự nhiên", "VN", "demo_seed", 2160, 40, {"cost": 4, "skill": 4, "differentiation": 3, "volume_30": 5, "production_time": 4, "rights_control": 4}, 80.0),
             # Level 2: Chủ đề
             ("ai", "Trí tuệ nhân tạo (AI)", 2, "Ứng dụng AI tạo sinh trong video, âm thanh và kể chuyện", "US", "trends_csv", 60, 190, {"cost": 4, "skill": 4, "differentiation": 4, "volume_30": 5, "production_time": 4, "rights_control": 5}, 85.0),
             ("ancient-history", "Lịch sử Cổ đại & Bí ẩn", 2, "Bí ẩn khảo cổ, nền văn minh thất lạc và sự kiện chưa giải mã", "US", "trends_csv", 560, 190, {"cost": 4, "skill": 4, "differentiation": 4, "volume_30": 4, "production_time": 3, "rights_control": 4}, 78.0),
@@ -163,6 +170,10 @@ def seed_initial_data(db: Session) -> dict[str, int]:
             ("ai-animal-stories", "AI Animal Stories", 5, "Chuyện kể về động vật (mèo, chó, giải cứu) sản xuất bằng AI", "US", "trends_csv", 0, 660, {"cost": 4, "skill": 4, "differentiation": 4, "volume_30": 5, "production_time": 4, "rights_control": 5}, 85.0),
             ("ai-cat-stories", "AI Cat Stories", 5, "Chuỗi video ngắn & dài kể hành trình cảm xúc của chú mèo AI", "US", "trends_csv", -120, 810, {"cost": 4, "skill": 5, "differentiation": 4, "volume_30": 5, "production_time": 4, "rights_control": 5}, 89.0),
             ("ai-dog-rescue", "Animal Rescue Stories", 5, "Câu chuyện giải cứu thú cưng giàu cảm xúc bằng hoạt hình AI", "US", "manual", 140, 810, {"cost": 4, "skill": 4, "differentiation": 4, "volume_30": 5, "production_time": 4, "rights_control": 5}, 85.0),
+            ("miniature-cooking", "Miniature Cooking", 3, "Nấu món ăn tí hon với âm thanh ASMR không lời", "US", "trends_csv", 360, 340, {"cost": 4, "skill": 4, "differentiation": 4, "volume_30": 5, "production_time": 3, "rights_control": 5}, 82.0),
+            ("cozy-desk", "Cozy Desk Setup", 2, "Thiết kế góc làm việc ấm cúng, bàn phím cơ và ánh sáng", "US", "trends_csv", 960, 190, {"cost": 3, "skill": 4, "differentiation": 4, "volume_30": 4, "production_time": 4, "rights_control": 5}, 78.0),
+            ("japan-walking-vlog", "Japan Travel Vlog", 2, "Dạo phố Nhật Bản yên tĩnh 4K không lời bình", "JP", "trends_csv", 1260, 190, {"cost": 2, "skill": 4, "differentiation": 4, "volume_30": 3, "production_time": 3, "rights_control": 5}, 68.0),
+            ("minecraft-builds", "Minecraft Builds", 2, "Timelapse xây dựng công trình kiến trúc trong Minecraft", "US", "trends_csv", 1860, 190, {"cost": 5, "skill": 4, "differentiation": 3, "volume_30": 5, "production_time": 3, "rights_control": 4}, 80.0),
         ]
         for slug, name, level, desc, mkt, src, px, py, scores, total in niche_defs:
             n = Niche(
@@ -195,8 +206,13 @@ def seed_initial_data(db: Session) -> dict[str, int]:
             ("ancient-history", "historical-mysteries", "hierarchy"),
             ("historical-mysteries", "lost-civilizations", "hierarchy"),
             ("lifestyle-food", "cooking-formats", "hierarchy"),
-            ("lifestyle-food", "ambient-relax", "hierarchy"),
             ("cooking-formats", "easy-meal-prep", "hierarchy"),
+            ("cooking-formats", "miniature-cooking", "hierarchy"),
+            ("entertainment", "ai-horror-anim", "hierarchy"),
+            ("lifestyle", "cozy-desk", "hierarchy"),
+            ("travel", "japan-walking-vlog", "hierarchy"),
+            ("gaming", "minecraft-builds", "hierarchy"),
+            ("nature", "ambient-relax", "hierarchy"),
             ("ambient-relax", "wildlife-doc", "hierarchy"),
             # Cross-niche link example from Section 5.3
             ("ai-storytelling", "ai-horror-anim", "cross_link"),
@@ -240,6 +256,11 @@ def seed_initial_data(db: Session) -> dict[str, int]:
         ("wildlife-doc", "VN", "vi", "thế giới động vật"),
         ("wildlife-doc", "US", "en", "Wildlife Documentary"),
         ("wildlife-doc", "JP", "ja", "動物ドキュメンタリー"),
+        ("miniature-cooking", "US", "en", "Miniature Cooking"),
+        ("cozy-desk", "US", "en", "Cozy Desk Setup"),
+        ("japan-walking-vlog", "JP", "ja", "東京散歩 4K"),
+        ("japan-walking-vlog", "US", "en", "Japan Travel Vlog"),
+        ("minecraft-builds", "US", "en", "Minecraft Builds"),
     ]
     for slug, mkt, lang, kw_text in localized_topics:
         kw = get_or_create_keyword(db, kw_text, lang, market_code=mkt, source="demo_seed")
