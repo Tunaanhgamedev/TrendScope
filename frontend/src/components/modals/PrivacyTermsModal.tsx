@@ -1,9 +1,18 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ExternalLink, ShieldCheck, X } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext';
 
 export const PrivacyTermsModal: React.FC = () => {
   const { isPrivacyModalOpen, setIsPrivacyModalOpen } = useAppContext();
+
+  useEffect(() => {
+    if (!isPrivacyModalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsPrivacyModalOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isPrivacyModalOpen, setIsPrivacyModalOpen]);
 
   if (!isPrivacyModalOpen) return null;
 

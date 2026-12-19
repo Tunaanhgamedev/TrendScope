@@ -45,6 +45,18 @@ export const IdeasPage: React.FC = () => {
   const [ollamaResult, setOllamaResult] = useState<any | null>(null);
 
   useEffect(() => {
+    if (!formOpen && !ollamaOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setFormOpen(false);
+        setOllamaOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [formOpen, ollamaOpen]);
+
+  useEffect(() => {
     api
       .getIdeas({ market, status: statusFilter, q: query })
       .then((res) => setIdeas(res.items || []))

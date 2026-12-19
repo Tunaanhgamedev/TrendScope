@@ -49,6 +49,15 @@ export const SavedWorkspacePage: React.FC = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (!editing) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setEditing(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [editing]);
+
+  useEffect(() => {
     api
       .getSavedItems({
         market,

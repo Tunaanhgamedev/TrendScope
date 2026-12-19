@@ -84,11 +84,11 @@ export const FeasibilityScatterChart: React.FC<{
           return `<strong>${d.name}</strong><br/>Sức hút tìm kiếm: ${d.value[0]}<br/>Khả năng sản xuất: ${d.value[1]}/100<br/><em>${d.quadLabel}</em>`;
         },
       },
-      grid: { left: 44, right: 24, top: 24, bottom: 38 },
+      grid: { left: 58, right: 28, top: 24, bottom: 42 },
       xAxis: {
         name: 'Sức hút tìm kiếm',
         nameLocation: 'middle',
-        nameGap: 24,
+        nameGap: 26,
         min: 0,
         max: 100,
         splitLine: { lineStyle: { color: gridColor, type: 'dashed' } },
@@ -97,6 +97,8 @@ export const FeasibilityScatterChart: React.FC<{
       },
       yAxis: {
         name: 'Khả năng sản xuất',
+        nameLocation: 'middle',
+        nameGap: 40,
         min: 0,
         max: 100,
         splitLine: { lineStyle: { color: gridColor, type: 'dashed' } },

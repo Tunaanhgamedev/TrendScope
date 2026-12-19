@@ -41,6 +41,15 @@ export const VideosExplorerPage: React.FC = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (!selectedVideo) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedVideo(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedVideo]);
+
+  useEffect(() => {
     const qParam = searchParams.get('q');
     if (qParam && qParam !== appliedQuery) {
       setQueryInput(qParam);

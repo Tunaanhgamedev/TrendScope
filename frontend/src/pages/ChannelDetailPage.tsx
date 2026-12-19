@@ -56,6 +56,15 @@ export const ChannelDetailPage: React.FC = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (!evalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setEvalOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [evalOpen]);
+
+  useEffect(() => {
     if (!channelId) return;
     api
       .getChannelDetail(channelId, dataMode)

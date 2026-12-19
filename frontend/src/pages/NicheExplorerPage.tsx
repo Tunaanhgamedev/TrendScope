@@ -121,6 +121,15 @@ export const NicheExplorerPage: React.FC = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (!createOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setCreateOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [createOpen]);
+
+  useEffect(() => {
     api
       .getNicheTree(market, activeDomain)
       .then((res) => {
