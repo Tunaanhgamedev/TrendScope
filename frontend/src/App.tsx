@@ -1,6 +1,11 @@
 import React from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell';
+import { DashboardPage } from './pages/DashboardPage';
+import { TrendsExplorerPage } from './pages/TrendsExplorerPage';
+import { KeywordsPage } from './pages/KeywordsPage';
+import { KeywordDetailPage } from './pages/KeywordDetailPage';
+import { MarketComparisonPage } from './pages/MarketComparisonPage';
 
 const SectionPlaceholder: React.FC<{ title: string }> = ({ title }) => (
   <div className="rounded-2xl border border-line bg-card p-8 text-center">
@@ -13,16 +18,16 @@ export const App: React.FC = () => {
   return (
     <Routes>
       <Route element={<AppShell />}>
-        <Route path="/" element={<SectionPlaceholder title="Tổng quan" />} />
-        <Route path="/trends" element={<SectionPlaceholder title="Khám phá xu hướng" />} />
-        <Route path="/keywords" element={<SectionPlaceholder title="Nghiên cứu từ khóa" />} />
-        <Route path="/keywords/:keywordId" element={<SectionPlaceholder title="Hồ sơ từ khóa" />} />
+        <Route path="/" element={<DashboardPage />} />
+        <Route path="/trends" element={<TrendsExplorerPage />} />
+        <Route path="/keywords" element={<KeywordsPage />} />
+        <Route path="/keywords/:keywordId" element={<KeywordDetailPage />} />
         <Route path="/niches" element={<SectionPlaceholder title="Bản đồ ngách" />} />
         <Route path="/niches/:nicheId" element={<SectionPlaceholder title="Chi tiết ngách" />} />
         <Route path="/videos" element={<SectionPlaceholder title="Khám phá video" />} />
         <Route path="/channels" element={<SectionPlaceholder title="Khám phá kênh" />} />
         <Route path="/channels/:channelId" element={<SectionPlaceholder title="Hồ sơ kênh" />} />
-        <Route path="/markets" element={<SectionPlaceholder title="So sánh thị trường" />} />
+        <Route path="/markets" element={<MarketComparisonPage />} />
         <Route path="/saved" element={<SectionPlaceholder title="Đã lưu" />} />
         <Route path="/ideas" element={<SectionPlaceholder title="Ý tưởng video" />} />
         <Route path="/settings" element={<SectionPlaceholder title="Cài đặt" />} />
