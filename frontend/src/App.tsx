@@ -6,6 +6,8 @@ import { TrendsExplorerPage } from './pages/TrendsExplorerPage';
 import { KeywordsPage } from './pages/KeywordsPage';
 import { KeywordDetailPage } from './pages/KeywordDetailPage';
 import { MarketComparisonPage } from './pages/MarketComparisonPage';
+import { NicheExplorerPage } from './pages/NicheExplorerPage';
+import { NicheDetailPage } from './pages/NicheDetailPage';
 
 const SectionPlaceholder: React.FC<{ title: string }> = ({ title }) => (
   <div className="rounded-2xl border border-line bg-card p-8 text-center">
@@ -22,8 +24,8 @@ export const App: React.FC = () => {
         <Route path="/trends" element={<TrendsExplorerPage />} />
         <Route path="/keywords" element={<KeywordsPage />} />
         <Route path="/keywords/:keywordId" element={<KeywordDetailPage />} />
-        <Route path="/niches" element={<SectionPlaceholder title="Bản đồ ngách" />} />
-        <Route path="/niches/:nicheId" element={<SectionPlaceholder title="Chi tiết ngách" />} />
+        <Route path="/niches" element={<NicheExplorerPage />} />
+        <Route path="/niches/:nicheId" element={<NicheDetailPage />} />
         <Route path="/videos" element={<SectionPlaceholder title="Khám phá video" />} />
         <Route path="/channels" element={<SectionPlaceholder title="Khám phá kênh" />} />
         <Route path="/channels/:channelId" element={<SectionPlaceholder title="Hồ sơ kênh" />} />
