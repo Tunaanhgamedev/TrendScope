@@ -5,6 +5,7 @@ from pathlib import Path
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from backend.settings.config import DEFAULT_DB_PATH, settings
 
@@ -25,7 +26,10 @@ def build_engine(database_url: str | None = None) -> Engine:
     url = database_url or settings.DATABASE_URL
     _ensure_sqlite_dir(url)
     connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
-    eng = create_engine(url, connect_args=connect_args, future=True)
+    if ":memory:" in url:
+        eng = create_engine(url, connect_args=connect_args, poolclass=StaticPool, future=True)
+    else:
+        eng = create_engine(url, connect_args=connect_args, future=True)
 
     if url.startswith("sqlite"):
 

@@ -73,6 +73,9 @@ class TrendImport(Base):
     category: Mapped[str] = mapped_column(String(120), default="All categories")
     comparison_group: Mapped[str] = mapped_column(String(128), index=True, nullable=False)
     row_count: Mapped[int] = mapped_column(Integer, default=0)
+    period_start: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    period_end: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    source_label: Mapped[str] = mapped_column(String(32), default="user_upload")
     imported_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 

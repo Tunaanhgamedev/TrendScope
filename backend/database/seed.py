@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from backend.analysis.feasibility import compute_feasibility
 from backend.database.models import (
     AppSetting,
     ChannelCache,
@@ -173,7 +174,7 @@ def seed_initial_data(db: Session) -> dict[str, int]:
                 market_code=mkt,
                 source_type=src,
                 feasibility_scores_json=json.dumps(scores),
-                feasibility_total=total,
+                feasibility_total=compute_feasibility(scores) or total,
                 position_x=float(px),
                 position_y=float(py),
             )
