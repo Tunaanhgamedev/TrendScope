@@ -1,0 +1,1 @@
+"""TrendScope automated test suite."""
