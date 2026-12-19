@@ -213,4 +213,9 @@ def test_t16_and_pdf_safe_backup_restore_and_restart_persistence(client) -> None
         assert csv_export.status_code == 200
         xlsx_export = c2.get("/api/saved-items/export.xlsx")
         assert xlsx_export.status_code == 200
+
+        # Verify packaged React SPA fallback when frontend/dist exists
+        root_html = c2.get("/")
+        assert root_html.status_code == 200
+        assert "TrendScope" in root_html.text
     eng2.dispose()
